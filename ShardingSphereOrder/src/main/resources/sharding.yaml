@@ -1,0 +1,48 @@
+dataSources:
+  order_db_0:
+    driverClassName: com.mysql.cj.jdbc.Driver
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    jdbcUrl: jdbc:mysql://192.168.223.81:3306/order_db_0?serverTimezone=UTC&useSSL=false&useUnicode=true&characterEncoding=UTF-8
+    password: Zktx@mysql2024
+    username: root
+  order_db_1:
+    driverClassName: com.mysql.cj.jdbc.Driver
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    jdbcUrl: jdbc:mysql://192.168.223.81:3306/order_db_1?serverTimezone=UTC&useSSL=false&useUnicode=true&characterEncoding=UTF-8
+    password: Zktx@mysql2024
+    username: root
+
+rules:
+  - !SHARDING
+    tables:
+      t_order:
+        actualDataNodes: order_db_$->{0..1}.t_order_$->{0..1}
+        databaseStrategy: # 分库策略，缺省表示使用默认分库策略，以下的分片策略只能选其一
+          standard: # 用于单分片键的标准分片场景
+            shardingColumn: user_id
+            shardingAlgorithmName: database_inline
+        tableStrategy:
+          standard:
+            shardingColumn: order_no
+            shardingAlgorithmName: table_inline
+        keyGenerateStrategy:
+          column: id
+          keyGeneratorName: snowflake
+    shardingAlgorithms:
+      database_inline:
+        type: CLASS_BASED
+        props:
+          strategy: STANDARD
+          algorithmClassName: com.skywalk.zktx.config.MyDbPreciseShardingAlgorithm
+      table_inline:
+        type: CLASS_BASED
+        props:
+          strategy: STANDARD
+          algorithmClassName: com.skywalk.zktx.config.MyTablePreciseShardingAlgorithm
+    keyGenerators:
+      snowflake:
+        type: SNOWFLAKE
+        props:
+          worker-id: 123
+props:
+  sql-show: true

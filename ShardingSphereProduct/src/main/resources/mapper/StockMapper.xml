@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skywalk.zktx.mapper.StockMapper">
+
+    <resultMap id="BaseResultMap" type="com.skywalk.zktx.domain.Stock">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="productId" column="product_id" jdbcType="BIGINT"/>
+            <result property="stockCount" column="stock_count" jdbcType="INTEGER"/>
+            <result property="frozenStock" column="frozen_stock" jdbcType="INTEGER"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,product_id,stock_count,
+        frozen_stock,create_time,update_time
+    </sql>
+
+    <update id="deduct">
+        UPDATE t_stock
+        SET stock_count = stock_count - #{quantity},
+            frozen_stock = frozen_stock + #{quantity},
+            update_time = NOW()
+        WHERE product_id = #{productId}
+          AND stock_count >= #{quantity}
+    </update>
+</mapper>

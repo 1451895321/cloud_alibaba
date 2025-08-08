@@ -1,0 +1,47 @@
+spring:
+  datasource:
+    names: order_db_0,order_db_1
+    order_db_0:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://192.168.223.81:3306/order_db_0?useSSL=false&serverTimezone=UTC
+      username: root
+      password: Zktx@mysql2024
+    order_db_1:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://192.168.223.81:3306/order_db_1?useSSL=false&serverTimezone=UTC
+      username: root
+      password: Zktx@mysql2024
+
+shardingsphere:
+  rules:
+    - !SHARDING
+      tables:
+        order:
+          actual-data-nodes: order_db_$->{0..1}.t_order_$->{0..1}
+          database-strategy:
+            standard:
+              sharding-column: user_id
+              sharding-algorithm-name: database-inline
+          table-strategy:
+            standard:
+              sharding-column: order_no
+              sharding-algorithm-name: table-inline
+          key-generate-strategy:
+            column: id
+            key-generator-name: snowflake
+      sharding-algorithms:
+        database-inline:
+          type: INLINE
+          props:
+            algorithm-expression: order_db_$->{user_id % 2}
+        table-inline:
+          type: INLINE
+          props:
+            algorithm-expression: t_order_$->{order_no % 2}
+      key-generators:
+        snowflake:
+          type: SNOWFLAKE
+          props:
+            worker-id: 1
+  props:
+    sql-show: true

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+    <script>
+        let ws;
+
+        function connect() {
+            const type = document.getElementById('type').value;
+            ws = new WebSocket(`ws://localhost:9000/ws?type=${type}`);
+
+            ws.onopen = () => log(`Connected to ${type} group`);
+            ws.onmessage = (e) => log(`Received: ${e.data}`);
+            ws.onclose = () => log('Disconnected');
+            ws.onerror = (e) => log(`Error: ${e.message}`);
+        }
+
+        function send() {
+            const msg = document.getElementById('message').value;
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(msg);
+                log(`Sent: ${msg}`);
+            }
+        }
+
+        function log(message) {
+            const div = document.createElement('div');
+            div.textContent = message;
+            document.getElementById('output').appendChild(div);
+        }
+    </script>
+</head>
+<body>
+<div>
+    <input id="type" placeholder="Group type" value="group1">
+    <button onclick="connect()">Connect</button>
+</div>
+<div>
+    <input id="message" placeholder="Message">
+    <button onclick="send()">Send</button>
+</div>
+<div id="output" style="margin-top:20px;"></div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    alibaba:
+      seata:
+        tx-service-group: default_tx_group
+        service:
+          vgroup-mapping:
+            default_tx_group: default
+  shardingsphere:
+    datasource:
+      names: ds0,ds1
+      ds0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://localhost:3306/order_db_0?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+        username: root
+        password: 123456
+      ds1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://localhost:3306/order_db_1?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+        username: root
+        password: 123456
+
+    rules:
+      sharding:
+        key-generators:
+          snowflake:
+            type: SNOWFLAKE
+            props:
+              worker-id: 123
+
+        tables:
+          t_order:
+            actual-data-nodes: ds$->{0..1}.t_order_$->{0..1}
+            database-strategy:
+              standard:
+                sharding-column: user_id
+                precise-algorithm-class-name: com.example.orderservice.config.OrderDatabaseShardingAlgorithm
+            table-strategy:
+              standard:
+                sharding-column: user_id
+                precise-algorithm-class-name: com.example.orderservice.config.OrderTableShardingAlgorithm
+
+    props:
+      sql:
+        show: true
+
+seata:
+  registry:
+    type: nacos
+    nacos:
+      server-addr: localhost:8848
+      namespace: public
+      group: SEATA_GROUP
+  config:
+    type: nacos
+    nacos:
+      server-addr: localhost:8848
+      namespace: public
+      group: SEATA_GROUP
+
+logging:
+  level:
+    com.example.orderservice: debug
+    io.seata: info

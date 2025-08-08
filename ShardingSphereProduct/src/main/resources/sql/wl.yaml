@@ -1,0 +1,64 @@
+  application.yml
+  spring:
+    elasticsearch:
+      uris: http://10.168.1.47:32374
+      username: elastic
+      password: lrvb113Q5c687qsmG74j2dMH
+    data:
+      elasticsearch:
+        repositories:
+          enabled: false
+    config:
+      activate:
+        on-profile: dev
+    datasource:
+      driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+      url: jdbc:shardingsphere:classpath:sharding.yaml
+
+
+
+
+    sharding.yaml
+
+  dataSources:
+    ds_2022:
+      driverClassName: com.mysql.cj.jdbc.Driver
+      dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+      jdbcUrl: jdbc:mysql://10.168.1.15:3306/bbq_call_record_2022?serverTimezone=UTC&useSSL=false&useUnicode=true&characterEncoding=UTF-8
+      password: 123456
+      username: root
+    ds_2023:
+      driverClassName: com.mysql.cj.jdbc.Driver
+      dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+      jdbcUrl: jdbc:mysql://10.168.1.15:3306/bbq_call_record_2023?serverTimezone=UTC&useSSL=false&useUnicode=true&characterEncoding=UTF-8
+      password: 123456
+      username: root
+
+  rules:
+    - !SHARDING
+      tables:
+        call_record:
+          actualDataNodes: ds_2022.call_record_2022_0${1..9},ds_2022.call_record_2022_1${0..2},ds_2023.call_record_2023_0${1..9},ds_2023.call_record_2023_1${0..2}
+          databaseStrategy: # 分库策略，缺省表示使用默认分库策略，以下的分片策略只能选其一
+            standard: # 用于单分片键的标准分片场景
+              shardingColumn: call_time
+              shardingAlgorithmName: database_inline
+          tableStrategy:
+            standard:
+              shardingColumn: call_time
+              shardingAlgorithmName: table_inline
+      shardingAlgorithms:
+        database_inline:
+          type: CLASS_BASED
+          props:
+            strategy: STANDARD
+            algorithmClassName: com.glasssix.bbq.callrecord.common.sharding.MyDbPreciseShardingAlgorithm
+        table_inline:
+          type: CLASS_BASED
+          props:
+            strategy: STANDARD
+            algorithmClassName: com.glasssix.bbq.callrecord.common.sharding.MyTablePreciseShardingAlgorithm
+
+  props:
+    sql-show: true
+

@@ -1,0 +1,57 @@
+server:
+  port: 9000
+spring:
+  thymeleaf:
+    cache: false
+  application:
+    name: auth-service
+  config:
+    import: optional:nacos:${spring.application.name}.yaml
+  cloud:
+    nacos:
+      discovery:
+        group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
+        namespace: public
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+      config:
+        namespace: public
+        server-addr: 127.0.0.1:8848 # Nacos 服务器地址
+        group: DEFAULT_GROUP # 使用的 Nacos 配置分组，默认为 DEFAULT_GROUP
+        name: # 使用的 Nacos 配置集的 dataId，默认为 spring.application.name
+        file-extension: yaml # 使用的 Nacos 配置集的 dataId 的文件拓展名，同时也是 Nacos 配置集的配置格式，默认为 properties
+        username: nacos
+        password: nacos
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+#    url: jdbc:mysql://192.168.223.81:3306/wxlogin?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+#    username: root
+#    password: Zktx@mysql2024
+    url: jdbc:mysql://192.168.3.50:3306/wxlogin?useSSL=false&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+    username: root
+    password: 3er4#ER$
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  global-config:
+    db-config:
+      id-type: auto
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+jwt:
+  secret: lRgdlZLI1HKPaoBmyDP1c5JZ1z9SajwM6saSQ9PkeY8P5VWZ9PnCTZwd9OI1LUTP7lDP66l5o2HqI+EV6qiw8Q==
+  expiration: 86400000
+  token-header: Authorization
+  token-prefix: "Bearer "
+# Authorization: Bearer eyJhbGciOiJIUzUxMiJ9...  wx.miniapp.configs[0].secret
+wx:
+  miniapp:
+    configs:
+      - appid: wx6d83a0d2a601daea
+        secret: 8a3386c039568d4a1ac582066dc1d59b
+        token: ""  # 可选（如不需要消息加密可留空）
+        aesKey: "" # 可选（如不需要消息加密可留空）
+# 微信配置
+wechat:
+  app-id: wx1234567890abcdef
+  app-secret: 1234567890abcdef1234567890abcdef

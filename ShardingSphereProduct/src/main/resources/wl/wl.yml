@@ -1,0 +1,47 @@
+spring:
+  datasource:
+    names: stock_db_0,stock_db_1
+    stock_db_0:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://192.168.223.81:3306/stock_db_0?useSSL=false&serverTimezone=UTC
+      username: root
+      password: Zktx@mysql2024
+    stock_db_1:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://192.168.223.81:3306/stock_db_1?useSSL=false&serverTimezone=UTC
+      username: root
+      password: Zktx@mysql2024
+
+shardingsphere:
+  rules:
+    - !SHARDING
+      tables:
+        t_stock:
+          actual-data-nodes: stock_db_$->{0..1}.t_stock_$->{0..1}
+          database-strategy:
+            standard:
+              sharding-column: product_id
+              sharding-algorithm-name: database-inline
+          table-strategy:
+            standard:
+              sharding-column: product_id
+              sharding-algorithm-name: table-inline
+          key-generate-strategy:
+            column: id
+            key-generator-name: snowflake
+      sharding-algorithms:
+        database-inline:
+          type: INLINE
+          props:
+            algorithm-expression: stock_db_$->{product_id % 2}
+        table-inline:
+          type: INLINE
+          props:
+            algorithm-expression: t_stock_$->{product_id % 2}
+      key-generators:
+        snowflake:
+          type: SNOWFLAKE
+          props:
+            worker-id: 2
+  props:
+    sql-show: true

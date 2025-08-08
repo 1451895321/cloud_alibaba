@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>搜索结果</title>
+    <style>
+        .highlight {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<h1>搜索结果：<span th:text="${keyword}"></span></h1>
+<div th:each="article : ${articles}">
+    <h2 th:utext="${article.title}"></h2>
+    <p th:utext="${article.content}"></p>
+    <hr>
+</div>
+</body>
+</html>

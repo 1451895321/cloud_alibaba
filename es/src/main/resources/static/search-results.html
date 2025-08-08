@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-content {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .highlight {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+<h1>搜索结果</h1>
+<div id="search-results"></div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const keyword = urlParams.get('keyword');
+
+    fetch(`/search?keyword=${encodeURIComponent(keyword)}`)
+        .then(response => response.json())
+        .then(data => {
+            const resultsDiv = document.getElementById('search-results');
+            data.forEach(article => {
+                const resultItem = document.createElement('div');
+                resultItem.classList.add('result-item');
+
+                const title = article.highlightTitle ? article.highlightTitle[0] : article.title;
+                const content = article.highlightContent ? article.highlightContent[0] : article.content;
+
+                const titleElement = document.createElement('div');
+                titleElement.classList.add('result-title');
+                titleElement.innerHTML = title;
+
+                const contentElement = document.createElement('div');
+                contentElement.classList.add('result-content');
+                contentElement.innerHTML = content;
+
+                resultItem.appendChild(titleElement);
+                resultItem.appendChild(contentElement);
+
+                resultsDiv.appendChild(resultItem);
+            });
+        });
+</script>
+</body>
+
+</html>

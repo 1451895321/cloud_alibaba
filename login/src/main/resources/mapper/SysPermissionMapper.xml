@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skywalk.zktx.mapper.SysPermissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.skywalk.zktx.domain.SysPermission">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="permissionName" column="permission_name" jdbcType="VARCHAR"/>
+            <result property="url" column="url" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,permission_name,url
+    </sql>
+    <select id="findByRoleId" resultType="com.skywalk.zktx.domain.SysPermission">
+
+        select per.* from sys_permission per , sys_role_permission rolePer ,sys_role role
+        where  role.id = rolePer.role_id and per.id = rolePer.permission_id
+        and role.id = #{roleId}
+
+    </select>
+
+    <select id="findUserPermissionsByUrl" resultType="java.lang.String">
+        select permission_name from sys_permission  where url = #{requestURI}
+    </select>
+</mapper>

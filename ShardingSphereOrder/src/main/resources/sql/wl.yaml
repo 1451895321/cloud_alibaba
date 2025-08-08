@@ -1,0 +1,51 @@
+# 数据源配置
+dataSources:
+  order_db_0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3306/order_db_0?useSSL=false&serverTimezone=UTC
+    username: root
+    password: root
+  order_db_1:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3306/order_db_1?useSSL=false&serverTimezone=UTC
+    username: root
+    password: root
+
+# 分片规则配置
+rules:
+  - !SHARDING
+    tables:
+      t_order:
+        actualDataNodes: order_db_$->{0..1}.t_order_$->{0..1}
+        databaseStrategy:
+          standard:
+            shardingColumn: user_id
+            shardingAlgorithmName: database_inline
+        tableStrategy:
+          standard:
+            shardingColumn: order_id
+            shardingAlgorithmName: table_inline
+        keyGenerateStrategy:
+          column: order_id
+          keyGeneratorName: snowflake
+    shardingAlgorithms:
+      database_inline:
+        type: CLASS_BASED
+        props:
+          strategy: STANDARD
+          algorithmClassName: com.example.order.sharding.MyDbPreciseShardingAlgorithm
+      table_inline:
+        type: CLASS_BASED
+        props:
+          strategy: STANDARD
+          algorithmClassName: com.example.order.sharding.MyTablePreciseShardingAlgorithm
+    keyGenerators:
+      snowflake:
+        type: SNOWFLAKE
+        props:
+          worker-id: 1
+
+props:
+  sql-show: true

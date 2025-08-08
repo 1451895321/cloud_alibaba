@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skywalk.zktx.mapper.TemperatureSensorMapper">
+
+    <!-- 自动创建子表并插入数据 -->
+    <insert id="insertWithAutoCreate">
+        INSERT INTO ${deviceId}
+            USING temperature_sensors 
+        TAGS (#{deviceId}, #{location}, #{model}, #{manufacturer})
+        VALUES (#{ts}, #{temperature}, #{humidity}, #{batteryVoltage}, #{status})
+    </insert>
+
+    <!-- 分页查询特定设备数据 -->
+    <select id="selectByDeviceId" resultType="com.skywalk.zktx.entity.TemperatureSensor">
+        SELECT * FROM ${deviceId}
+        WHERE ts BETWEEN #{startTime} AND #{endTime}
+        ORDER BY ts DESC
+    </select>
+
+    <!-- 查询设备列表（基于超级表标签） -->
+    <select id="selectDeviceList" resultType="com.skywalk.zktx.entity.TemperatureSensor">
+        SELECT * FROM temperature_sensors
+        <where>
+            <if test="location != null and location != ''">
+                AND location = #{location}
+            </if>
+        </where>
+        ORDER BY ts DESC
+    </select>
+</mapper>

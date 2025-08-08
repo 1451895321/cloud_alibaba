@@ -1,0 +1,74 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: stock-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    alibaba:
+      seata:
+        tx-service-group: default_tx_group
+        service:
+          vgroup-mapping:
+            default_tx_group: default
+  shardingsphere:
+    datasource:
+      names: ds0,ds1
+      ds0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://localhost:3306/stock_db_0?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+        username: root
+        password: 123456
+      ds1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://localhost:3306/stock_db_1?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+        username: root
+        password: 123456
+
+    rules:
+      sharding:
+        key-generators:
+          snowflake:
+            type: SNOWFLAKE
+            props:
+              worker-id: 123
+
+        tables:
+          t_stock:
+            actual-data-nodes: ds$->{0..1}.t_stock_$->{0..1}
+            database-strategy:
+              standard:
+                sharding-column: product_id
+                precise-algorithm-class-name: com.example.stockservice.config.StockDatabaseShardingAlgorithm
+            table-strategy:
+              standard:
+                sharding-column: product_id
+                precise-algorithm-class-name: com.example.stockservice.config.StockTableShardingAlgorithm
+
+    props:
+      sql:
+        show: true
+
+seata:
+  registry:
+    type: nacos
+    nacos:
+      server-addr: localhost:8848
+      namespace: public
+      group: SEATA_GROUP
+  config:
+    type: nacos
+    nacos:
+      server-addr: localhost:8848
+      namespace: public
+      group: SEATA_GROUP
+
+logging:
+  level:
+    com.example.stockservice: debug
+    io.seata: info

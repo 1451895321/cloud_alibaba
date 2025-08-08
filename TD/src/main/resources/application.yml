@@ -1,0 +1,17 @@
+server:
+  port: 9000
+spring:
+  application:
+    name: TD
+  datasource:
+    driver-class-name: com.taosdata.jdbc.rs.RestfulDriver
+    url: jdbc:TAOS-RS://192.168.223.146:6041/iot_prod?charset=UTF-8
+    username: skywalk_rdd
+    password: zktx@2024
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  global-config:
+    db-config:
+      id-type: assign_id  # 使用雪花算法生成分布式ID
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
